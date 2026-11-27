@@ -1,0 +1,30 @@
+{
+  "data": {
+    "registrarProyecto": {
+      "id": "1",
+      "nombre": "Portal de clientes",
+      "descripcion": "Portal web de autoservicio",
+      "fechaInicio": "2026-02-02",
+      "fechaFin": "2026-08-31",
+      "estado": "ACTIVO",
+      "asignaciones": [
+        {
+          "rol": "Líder técnica",
+          "empleado": {
+            "cedula": "1017000001",
+            "nombre": "Ana",
+            "apellido": "Gómez"
+          }
+        },
+        {
+          "rol": "Desarrollador backend",
+          "empleado": {
+            "cedula": "1017000002",
+            "nombre": "Carlos",
+            "apellido": "Ruiz"
+          }
+        }
+      ]
+    }
+  }
+}

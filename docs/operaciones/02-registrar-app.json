@@ -1,0 +1,27 @@
+{
+  "titulo": "Registrar otro proyecto reutilizando un empleado",
+  "query": "mutation RegistrarProyecto($input: ProyectoInput!) {\n  registrarProyecto(input: $input) {\n    id\n    nombre\n    descripcion\n    fechaInicio\n    fechaFin\n    estado\n    asignaciones {\n      rol\n      empleado {\n        cedula\n        nombre\n        apellido\n      }\n    }\n  }\n}\n",
+  "variables": {
+    "input": {
+      "nombre": "App móvil de inventario",
+      "descripcion": "Control de inventario desde el celular",
+      "fechaInicio": "2026-09-01",
+      "fechaFin": "2027-03-31",
+      "estado": "INACTIVO",
+      "empleados": [
+        {
+          "nombre": "Ana",
+          "apellido": "Gómez",
+          "cedula": "1017000001",
+          "rol": "Arquitecta"
+        },
+        {
+          "nombre": "Marta",
+          "apellido": "López",
+          "cedula": "1017000003",
+          "rol": "Analista QA"
+        }
+      ]
+    }
+  }
+}

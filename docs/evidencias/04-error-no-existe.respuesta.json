@@ -1,0 +1,20 @@
+{
+  "errors": [
+    {
+      "message": "No existe un empleado con la cédula 9999999999",
+      "locations": [
+        {
+          "line": 2,
+          "column": 3
+        }
+      ],
+      "path": [
+        "proyectosPorEmpleado"
+      ],
+      "extensions": {
+        "classification": "NOT_FOUND"
+      }
+    }
+  ],
+  "data": null
+}

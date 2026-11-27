@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 54322:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Crear las tablas
+        run: psql -v ON_ERROR_STOP=1 -h localhost -p 54322 -U postgres -f supabase/migrations/20261127150000_proyectos_empleados.sql
+      - name: Compilar y probar
+        run: bash ./mvnw -B verify
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Generar evidencias
+        run: |
+          psql -h localhost -p 54322 -U postgres -c "TRUNCATE asignacion, proyecto, empleado RESTART IDENTITY CASCADE"
+          java -jar target/ParcialPractico-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8080/graphql/schema && break; sleep 2; done
+          npm i --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/evidencias.mjs
+      - name: Registro de la aplicación
+        if: failure()
+        run: cat app.log || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidencias
+          path: docs/evidencias
+      - name: Guardar evidencias en la rama
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feature/')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/evidencias
+          git diff --cached --quiet || (git commit -m "Evidencias generadas por CI [skip ci]" && git push)

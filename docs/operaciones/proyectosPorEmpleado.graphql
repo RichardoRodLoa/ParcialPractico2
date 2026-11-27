@@ -1,0 +1,18 @@
+query ProyectosPorEmpleado($cedula: String!) {
+  proyectosPorEmpleado(cedula: $cedula) {
+    id
+    nombre
+    descripcion
+    fechaInicio
+    fechaFin
+    estado
+    asignaciones {
+      rol
+      empleado {
+        cedula
+        nombre
+        apellido
+      }
+    }
+  }
+}

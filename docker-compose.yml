@@ -1,0 +1,10 @@
+# Alternativa a Supabase local: un PostgreSQL con las tablas ya creadas.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "54322:5432"
+    volumes:
+      - ./supabase/migrations/20261127150000_proyectos_empleados.sql:/docker-entrypoint-initdb.d/01_tablas.sql:ro

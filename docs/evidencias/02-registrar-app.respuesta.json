@@ -1,0 +1,30 @@
+{
+  "data": {
+    "registrarProyecto": {
+      "id": "2",
+      "nombre": "App móvil de inventario",
+      "descripcion": "Control de inventario desde el celular",
+      "fechaInicio": "2026-09-01",
+      "fechaFin": "2027-03-31",
+      "estado": "INACTIVO",
+      "asignaciones": [
+        {
+          "rol": "Arquitecta",
+          "empleado": {
+            "cedula": "1017000001",
+            "nombre": "Ana",
+            "apellido": "Gómez"
+          }
+        },
+        {
+          "rol": "Analista QA",
+          "empleado": {
+            "cedula": "1017000003",
+            "nombre": "Marta",
+            "apellido": "López"
+          }
+        }
+      ]
+    }
+  }
+}

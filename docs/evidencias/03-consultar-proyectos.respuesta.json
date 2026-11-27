@@ -1,0 +1,58 @@
+{
+  "data": {
+    "proyectosPorEmpleado": [
+      {
+        "id": "1",
+        "nombre": "Portal de clientes",
+        "descripcion": "Portal web de autoservicio",
+        "fechaInicio": "2026-02-02",
+        "fechaFin": "2026-08-31",
+        "estado": "ACTIVO",
+        "asignaciones": [
+          {
+            "rol": "Líder técnica",
+            "empleado": {
+              "cedula": "1017000001",
+              "nombre": "Ana",
+              "apellido": "Gómez"
+            }
+          },
+          {
+            "rol": "Desarrollador backend",
+            "empleado": {
+              "cedula": "1017000002",
+              "nombre": "Carlos",
+              "apellido": "Ruiz"
+            }
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "nombre": "App móvil de inventario",
+        "descripcion": "Control de inventario desde el celular",
+        "fechaInicio": "2026-09-01",
+        "fechaFin": "2027-03-31",
+        "estado": "INACTIVO",
+        "asignaciones": [
+          {
+            "rol": "Arquitecta",
+            "empleado": {
+              "cedula": "1017000001",
+              "nombre": "Ana",
+              "apellido": "Gómez"
+            }
+          },
+          {
+            "rol": "Analista QA",
+            "empleado": {
+              "cedula": "1017000003",
+              "nombre": "Marta",
+              "apellido": "López"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

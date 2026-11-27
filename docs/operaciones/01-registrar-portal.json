@@ -1,0 +1,27 @@
+{
+  "titulo": "Registrar un proyecto con dos empleados nuevos",
+  "query": "mutation RegistrarProyecto($input: ProyectoInput!) {\n  registrarProyecto(input: $input) {\n    id\n    nombre\n    descripcion\n    fechaInicio\n    fechaFin\n    estado\n    asignaciones {\n      rol\n      empleado {\n        cedula\n        nombre\n        apellido\n      }\n    }\n  }\n}\n",
+  "variables": {
+    "input": {
+      "nombre": "Portal de clientes",
+      "descripcion": "Portal web de autoservicio",
+      "fechaInicio": "2026-02-02",
+      "fechaFin": "2026-08-31",
+      "estado": "ACTIVO",
+      "empleados": [
+        {
+          "nombre": "Ana",
+          "apellido": "Gómez",
+          "cedula": "1017000001",
+          "rol": "Líder técnica"
+        },
+        {
+          "nombre": "Carlos",
+          "apellido": "Ruiz",
+          "cedula": "1017000002",
+          "rol": "Desarrollador backend"
+        }
+      ]
+    }
+  }
+}

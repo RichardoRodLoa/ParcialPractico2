@@ -1,0 +1,7 @@
+{
+  "titulo": "Consultar los proyectos de un empleado",
+  "query": "query ProyectosPorEmpleado($cedula: String!) {\n  proyectosPorEmpleado(cedula: $cedula) {\n    id\n    nombre\n    descripcion\n    fechaInicio\n    fechaFin\n    estado\n    asignaciones {\n      rol\n      empleado {\n        cedula\n        nombre\n        apellido\n      }\n    }\n  }\n}\n",
+  "variables": {
+    "cedula": "1017000001"
+  }
+}

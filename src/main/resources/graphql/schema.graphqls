@@ -1,0 +1,72 @@
+"Fecha en formato ISO-8601 (AAAA-MM-DD)."
+scalar Date
+
+"Estado de un proyecto."
+enum EstadoProyecto {
+    ACTIVO
+    INACTIVO
+}
+
+type Query {
+    "Proyectos asignados al empleado identificado por su número de cédula, ordenados por fecha de inicio."
+    proyectosPorEmpleado(
+        "Número de cédula: solo dígitos, entre 5 y 15."
+        cedula: String!
+    ): [Proyecto!]!
+}
+
+type Mutation {
+    """
+    Registra un proyecto junto con sus empleados asignados, en una sola transacción.
+    Si la cédula ya existe, se reutiliza el empleado (nombre y apellido deben coincidir).
+    """
+    registrarProyecto(input: ProyectoInput!): Proyecto!
+}
+
+"Proyecto de la empresa."
+type Proyecto {
+    id: ID!
+    nombre: String!
+    descripcion: String!
+    fechaInicio: Date!
+    fechaFin: Date!
+    estado: EstadoProyecto!
+    "Empleados asignados al proyecto y su rol en él."
+    asignaciones: [Asignacion!]!
+}
+
+"Relación entre un proyecto y un empleado."
+type Asignacion {
+    "Rol del empleado en este proyecto."
+    rol: String!
+    empleado: Empleado!
+}
+
+"Empleado de la empresa."
+type Empleado {
+    id: ID!
+    cedula: String!
+    nombre: String!
+    apellido: String!
+}
+
+"Datos para registrar un proyecto."
+input ProyectoInput {
+    nombre: String!
+    descripcion: String!
+    fechaInicio: Date!
+    "Debe ser igual o posterior a la fecha de inicio."
+    fechaFin: Date!
+    estado: EstadoProyecto!
+    "Al menos un empleado; sin cédulas repetidas."
+    empleados: [EmpleadoAsignadoInput!]!
+}
+
+"Empleado que se asigna al proyecto."
+input EmpleadoAsignadoInput {
+    nombre: String!
+    apellido: String!
+    cedula: String!
+    "Rol del empleado en el proyecto."
+    rol: String!
+}

@@ -1,0 +1,18 @@
+mutation RegistrarProyecto($input: ProyectoInput!) {
+  registrarProyecto(input: $input) {
+    id
+    nombre
+    descripcion
+    fechaInicio
+    fechaFin
+    estado
+    asignaciones {
+      rol
+      empleado {
+        cedula
+        nombre
+        apellido
+      }
+    }
+  }
+}

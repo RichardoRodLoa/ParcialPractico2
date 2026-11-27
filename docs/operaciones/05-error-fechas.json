@@ -1,0 +1,21 @@
+{
+  "titulo": "Error: fecha final anterior a la inicial",
+  "query": "mutation RegistrarProyecto($input: ProyectoInput!) {\n  registrarProyecto(input: $input) {\n    id\n    nombre\n    descripcion\n    fechaInicio\n    fechaFin\n    estado\n    asignaciones {\n      rol\n      empleado {\n        cedula\n        nombre\n        apellido\n      }\n    }\n  }\n}\n",
+  "variables": {
+    "input": {
+      "nombre": "Proyecto inválido",
+      "descripcion": "Fechas incoherentes",
+      "fechaInicio": "2026-12-01",
+      "fechaFin": "2026-01-01",
+      "estado": "ACTIVO",
+      "empleados": [
+        {
+          "nombre": "Carlos",
+          "apellido": "Ruiz",
+          "cedula": "1017000002",
+          "rol": "Desarrollador"
+        }
+      ]
+    }
+  }
+}

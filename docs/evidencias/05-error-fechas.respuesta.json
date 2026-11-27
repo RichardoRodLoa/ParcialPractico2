@@ -1,0 +1,20 @@
+{
+  "errors": [
+    {
+      "message": "La fecha de finalización no puede ser anterior a la fecha de inicio",
+      "locations": [
+        {
+          "line": 2,
+          "column": 3
+        }
+      ],
+      "path": [
+        "registrarProyecto"
+      ],
+      "extensions": {
+        "classification": "BAD_REQUEST"
+      }
+    }
+  ],
+  "data": null
+}
