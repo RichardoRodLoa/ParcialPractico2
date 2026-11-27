@@ -1,0 +1,9 @@
+ id |             nombre              |  estado  |   cedula   | empleado |          rol          
+----+---------------------------------+----------+------------+----------+-----------------------
+  1 | Portal de clientes              | ACTIVO   | 1017000001 | Ana      | Líder técnica
+  1 | Portal de clientes              | ACTIVO   | 1017000002 | Carlos   | Desarrollador backend
+  2 | App móvil de inventario         | INACTIVO | 1017000001 | Ana      | Arquitecta
+  2 | App móvil de inventario         | INACTIVO | 1017000003 | Marta    | Analista QA
+  3 | Proyecto de carga 1795797283108 | INACTIVO | 1017000001 | Ana      | Revisora
+(5 rows)
+

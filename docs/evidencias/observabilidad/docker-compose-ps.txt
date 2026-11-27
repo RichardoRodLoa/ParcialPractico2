@@ -1,10 +1,10 @@
 NAME             IMAGE                              STATUS                    PORTS
-app              equipo7/proyectos-graphql:1.0      Up 4 minutes (healthy)    0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
-db               postgres:17                        Up 37 minutes (healthy)   0.0.0.0:54322->5432/tcp, [::]:54322->5432/tcp
-frontend         nginx:1.27-alpine                  Up 27 minutes             0.0.0.0:5173->80/tcp, [::]:5173->80/tcp
-grafana          grafana/grafana:12.1.0             Up 4 minutes              0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
-loki             grafana/loki:3.5.3                 Up 35 minutes             0.0.0.0:3100->3100/tcp, [::]:3100->3100/tcp
-prometheus       prom/prometheus:v3.5.0             Up 35 minutes             0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
-redis            redis:7.4-alpine                   Up 37 minutes (healthy)   0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
-redis-exporter   oliver006/redis_exporter:v1.67.0   Up 35 minutes             9121/tcp
-tempo            grafana/tempo:2.8.1                Up 35 minutes             0.0.0.0:3200->3200/tcp, [::]:3200->3200/tcp, 0.0.0.0:4318->4318/tcp, [::]:4318->4318/tcp
+app              equipo7/proyectos-graphql:1.0      Up 3 minutes (healthy)    0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+db               postgres:17                        Up 56 minutes (healthy)   0.0.0.0:54322->5432/tcp, [::]:54322->5432/tcp
+frontend         nginx:1.27-alpine                  Up 45 minutes             0.0.0.0:5173->80/tcp, [::]:5173->80/tcp
+grafana          grafana/grafana:12.1.0             Up 23 minutes             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+loki             grafana/loki:3.5.3                 Up 54 minutes             0.0.0.0:3100->3100/tcp, [::]:3100->3100/tcp
+prometheus       prom/prometheus:v3.5.0             Up 54 minutes             0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+redis            redis:7.4-alpine                   Up 56 minutes (healthy)   0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+redis-exporter   oliver006/redis_exporter:v1.67.0   Up 54 minutes             9121/tcp
+tempo            grafana/tempo:2.8.1                Up 54 minutes             0.0.0.0:3200->3200/tcp, [::]:3200->3200/tcp, 0.0.0.0:4318->4318/tcp, [::]:4318->4318/tcp

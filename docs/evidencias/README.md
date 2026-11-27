@@ -1,6 +1,6 @@
 # Evidencias de funcionamiento
 
-Generadas con `scripts/evidencias.mjs` el 2026-11-27T16:19:32.244Z.
+Generadas con `scripts/evidencias.mjs` el 2026-11-27T16:33:54.143Z.
 
 ## Registrar un proyecto con dos empleados nuevos
 

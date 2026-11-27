@@ -1,14 +1,14 @@
 # Evidencias de caché, paginación y observabilidad
 
-Generadas con `scripts/evidencias-observabilidad.mjs` el 2026-11-27T16:20:30.967Z.
+Generadas con `scripts/evidencias-observabilidad.mjs` el 2026-11-27T16:34:41.498Z.
 
 ## Caché en Redis
 
 | Llamada | Resultado esperado | Tiempo |
 |---|---|---|
-| 1 | Cache miss (consulta la base) | 110.7 ms |
-| 2 | Cache hit (Redis) | 21.4 ms |
-| 3 | Cache hit (Redis) | 8.6 ms |
+| 1 | Cache miss (consulta la base) | 642.8 ms |
+| 2 | Cache hit (Redis) | 74.9 ms |
+| 3 | Cache hit (Redis) | 24.3 ms |
 
 Claves en Redis (`redis-cli --scan`):
 
@@ -16,7 +16,7 @@ Claves en Redis (`redis-cli --scan`):
 proyectosPorEmpleado::1017000001:0:10
 ```
 
-TTL de `proyectosPorEmpleado::1017000001:0:10`: 600 s
+TTL de `proyectosPorEmpleado::1017000001:0:10`: 599 s
 
 Valor guardado (JSON):
 
@@ -32,7 +32,7 @@ Después de `registrarProyecto`, claves en Redis:
 
 ## Tráfico generado
 
-352 rondas de consultas (con aciertos, fallos de caché y errores).
+259 rondas de consultas (con aciertos, fallos de caché y errores).
 
 ## Prometheus: objetivos de scraping
 
