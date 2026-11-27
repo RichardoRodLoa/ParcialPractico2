@@ -8,11 +8,23 @@ enum EstadoProyecto {
 }
 
 type Query {
-    "Proyectos asignados al empleado identificado por su número de cédula, ordenados por fecha de inicio."
+    "Proyectos asignados al empleado identificado por su número de cédula, ordenados por fecha de inicio. Paginado y en caché (Redis)."
     proyectosPorEmpleado(
         "Número de cédula: solo dígitos, entre 5 y 15."
         cedula: String!
-    ): [Proyecto!]!
+        "Número de página, empezando en 0."
+        pagina: Int! = 0
+        "Elementos por página (1 a 50)."
+        tamano: Int! = 10
+    ): ProyectoPagina!
+
+    "Todos los proyectos, ordenados por fecha de inicio. Paginado y en caché (Redis)."
+    proyectos(
+        "Número de página, empezando en 0."
+        pagina: Int! = 0
+        "Elementos por página (1 a 50)."
+        tamano: Int! = 10
+    ): ProyectoPagina!
 }
 
 type Mutation {
@@ -21,6 +33,21 @@ type Mutation {
     Si la cédula ya existe, se reutiliza el empleado (nombre y apellido deben coincidir).
     """
     registrarProyecto(input: ProyectoInput!): Proyecto!
+}
+
+"Una página de proyectos con sus datos de paginación."
+type ProyectoPagina {
+    "Proyectos de la página solicitada."
+    contenido: [Proyecto!]!
+    "Número de la página actual (empieza en 0)."
+    pagina: Int!
+    "Tamaño de página solicitado."
+    tamano: Int!
+    "Total de proyectos que cumplen el filtro."
+    totalElementos: Int!
+    totalPaginas: Int!
+    tieneSiguiente: Boolean!
+    tieneAnterior: Boolean!
 }
 
 "Proyecto de la empresa."

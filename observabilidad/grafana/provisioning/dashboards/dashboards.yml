@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: equipo7
+    folder: Equipo 7
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

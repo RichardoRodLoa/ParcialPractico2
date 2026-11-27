@@ -5,12 +5,20 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.equipo7.ParcialPractico.cache.CacheConfig;
 import com.equipo7.ParcialPractico.dto.EmpleadoAsignadoInput;
 import com.equipo7.ParcialPractico.dto.ProyectoDto;
 import com.equipo7.ParcialPractico.dto.ProyectoInput;
+import com.equipo7.ParcialPractico.dto.ProyectoPagina;
 import com.equipo7.ParcialPractico.modelo.Empleado;
 import com.equipo7.ParcialPractico.modelo.Proyecto;
 import com.equipo7.ParcialPractico.repositorio.EmpleadoRepository;
@@ -19,7 +27,9 @@ import com.equipo7.ParcialPractico.repositorio.ProyectoRepository;
 @Service
 public class ProyectoService {
 
+	private static final Logger log = LoggerFactory.getLogger(ProyectoService.class);
 	private static final Pattern CEDULA = Pattern.compile("[0-9]{5,15}");
+	public static final int TAMANO_MAXIMO = 50;
 
 	private final ProyectoRepository proyectos;
 	private final EmpleadoRepository empleados;
@@ -29,16 +39,39 @@ public class ProyectoService {
 		this.empleados = empleados;
 	}
 
+	/** Proyectos del empleado, ordenados por fecha de inicio. El resultado se guarda en Redis. */
+	@Cacheable(cacheNames = CacheConfig.PROYECTOS_POR_EMPLEADO, key = "#cedula.strip() + ':' + #pagina + ':' + #tamano")
 	@Transactional(readOnly = true)
-	public List<ProyectoDto> proyectosPorEmpleado(String cedula) {
+	public ProyectoPagina proyectosPorEmpleado(String cedula, int pagina, int tamano) {
 		String limpia = validarCedula(cedula);
+		PageRequest solicitud = paginacion(pagina, tamano);
+		log.info("Cache miss: consultando la base de datos (cedula={}, pagina={}, tamano={})", limpia, pagina, tamano);
 		if (!empleados.existsByCedula(limpia)) {
 			throw new RecursoNoEncontradoException("No existe un empleado con la cédula " + limpia);
 		}
-		return proyectos.buscarPorCedulaEmpleado(limpia).stream().map(ProyectoDto::desde).toList();
+		return cargar(proyectos.idsPorCedulaEmpleado(limpia, solicitud));
 	}
 
-	/** Registra el proyecto y sus asignaciones. Cualquier error revierte todo. */
+	/** Todos los proyectos, ordenados por fecha de inicio. El resultado se guarda en Redis. */
+	@Cacheable(cacheNames = CacheConfig.PROYECTOS, key = "#pagina + ':' + #tamano")
+	@Transactional(readOnly = true)
+	public ProyectoPagina proyectos(int pagina, int tamano) {
+		PageRequest solicitud = paginacion(pagina, tamano);
+		log.info("Cache miss: consultando la base de datos (proyectos, pagina={}, tamano={})", pagina, tamano);
+		return cargar(proyectos.idsPaginados(solicitud));
+	}
+
+	private ProyectoPagina cargar(Page<Long> ids) {
+		List<ProyectoDto> contenido = ids.isEmpty() ? List.of()
+				: proyectos.buscarConEquipo(ids.getContent()).stream().map(ProyectoDto::desde).toList();
+		return ProyectoPagina.de(ids, contenido);
+	}
+
+	/**
+	 * Registra el proyecto y sus asignaciones. Cualquier error revierte todo.
+	 * Si se confirma, se vacían las cachés de consultas para no devolver datos desactualizados.
+	 */
+	@CacheEvict(cacheNames = { CacheConfig.PROYECTOS_POR_EMPLEADO, CacheConfig.PROYECTOS }, allEntries = true)
 	@Transactional
 	public ProyectoDto registrar(ProyectoInput input) {
 		String nombre = texto(input.nombre(), "nombre del proyecto", 150);
@@ -76,6 +109,16 @@ public class ProyectoService {
 					return existente;
 				})
 				.orElseGet(() -> empleados.save(new Empleado(cedula, nombre, apellido)));
+	}
+
+	private static PageRequest paginacion(int pagina, int tamano) {
+		if (pagina < 0) {
+			throw new DatosInvalidosException("El número de página no puede ser negativo");
+		}
+		if (tamano < 1 || tamano > TAMANO_MAXIMO) {
+			throw new DatosInvalidosException("El tamaño de página debe estar entre 1 y " + TAMANO_MAXIMO);
+		}
+		return PageRequest.of(pagina, tamano);
 	}
 
 	private static String validarCedula(String cedula) {

@@ -1,0 +1,8 @@
+{
+  "titulo": "Listar todos los proyectos (paginado)",
+  "query": "query Proyectos($pagina: Int!, $tamano: Int!) {\n  proyectos(pagina: $pagina, tamano: $tamano) {\n    contenido {\n      id\n      nombre\n      estado\n      fechaInicio\n    }\n    pagina\n    tamano\n    totalElementos\n    totalPaginas\n    tieneSiguiente\n    tieneAnterior\n  }\n}\n",
+  "variables": {
+    "pagina": 0,
+    "tamano": 5
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "titulo": "Paginación: página 0 con tamaño 1",
+  "query": "query ProyectosPorEmpleado($cedula: String!, $pagina: Int!, $tamano: Int!) {\n  proyectosPorEmpleado(cedula: $cedula, pagina: $pagina, tamano: $tamano) {\n    contenido {\n      id\n      nombre\n      descripcion\n      fechaInicio\n      fechaFin\n      estado\n      asignaciones {\n        rol\n        empleado {\n          cedula\n          nombre\n          apellido\n        }\n      }\n    }\n    pagina\n    tamano\n    totalElementos\n    totalPaginas\n    tieneSiguiente\n    tieneAnterior\n  }\n}\n",
+  "variables": {
+    "cedula": "1017000001",
+    "pagina": 0,
+    "tamano": 1
+  }
+}

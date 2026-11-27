@@ -1,0 +1,13 @@
+target
+.git
+.github
+.vscode
+.idea
+docs
+node_modules
+observabilidad
+supabase
+frontend
+scripts
+*.log
+.env

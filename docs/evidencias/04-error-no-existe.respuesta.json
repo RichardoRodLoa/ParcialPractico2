@@ -1,20 +1,88 @@
 {
   "errors": [
     {
-      "message": "No existe un empleado con la cédula 9999999999",
+      "message": "Validation error (FieldUndefined@[proyectosPorEmpleado/id]) : Field 'id' in type 'ProyectoPagina' is undefined",
       "locations": [
         {
-          "line": 2,
-          "column": 3
+          "line": 3,
+          "column": 5
         }
       ],
-      "path": [
-        "proyectosPorEmpleado"
+      "extensions": {
+        "classification": "ValidationError"
+      }
+    },
+    {
+      "message": "Validation error (FieldUndefined@[proyectosPorEmpleado/nombre]) : Field 'nombre' in type 'ProyectoPagina' is undefined",
+      "locations": [
+        {
+          "line": 4,
+          "column": 5
+        }
       ],
       "extensions": {
-        "classification": "NOT_FOUND"
+        "classification": "ValidationError"
+      }
+    },
+    {
+      "message": "Validation error (FieldUndefined@[proyectosPorEmpleado/descripcion]) : Field 'descripcion' in type 'ProyectoPagina' is undefined",
+      "locations": [
+        {
+          "line": 5,
+          "column": 5
+        }
+      ],
+      "extensions": {
+        "classification": "ValidationError"
+      }
+    },
+    {
+      "message": "Validation error (FieldUndefined@[proyectosPorEmpleado/fechaInicio]) : Field 'fechaInicio' in type 'ProyectoPagina' is undefined",
+      "locations": [
+        {
+          "line": 6,
+          "column": 5
+        }
+      ],
+      "extensions": {
+        "classification": "ValidationError"
+      }
+    },
+    {
+      "message": "Validation error (FieldUndefined@[proyectosPorEmpleado/fechaFin]) : Field 'fechaFin' in type 'ProyectoPagina' is undefined",
+      "locations": [
+        {
+          "line": 7,
+          "column": 5
+        }
+      ],
+      "extensions": {
+        "classification": "ValidationError"
+      }
+    },
+    {
+      "message": "Validation error (FieldUndefined@[proyectosPorEmpleado/estado]) : Field 'estado' in type 'ProyectoPagina' is undefined",
+      "locations": [
+        {
+          "line": 8,
+          "column": 5
+        }
+      ],
+      "extensions": {
+        "classification": "ValidationError"
+      }
+    },
+    {
+      "message": "Validation error (FieldUndefined@[proyectosPorEmpleado/asignaciones]) : Field 'asignaciones' in type 'ProyectoPagina' is undefined",
+      "locations": [
+        {
+          "line": 9,
+          "column": 5
+        }
+      ],
+      "extensions": {
+        "classification": "ValidationError"
       }
     }
-  ],
-  "data": null
+  ]
 }

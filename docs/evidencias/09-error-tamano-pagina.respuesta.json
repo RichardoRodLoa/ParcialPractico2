@@ -1,0 +1,20 @@
+{
+  "errors": [
+    {
+      "message": "El tamaño de página debe estar entre 1 y 50",
+      "locations": [
+        {
+          "line": 2,
+          "column": 3
+        }
+      ],
+      "path": [
+        "proyectos"
+      ],
+      "extensions": {
+        "classification": "BAD_REQUEST"
+      }
+    }
+  ],
+  "data": null
+}

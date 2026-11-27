@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión de Proyectos · Equipo 7</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --text: #1b1f24; --muted: #5b6470; --line: #dde1e6;
+    --accent: #2457d6; --accent-text: #fff; --ok: #1a7f45; --err: #b42318; --chip: #eef2fb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111418; --panel: #1a1e24; --text: #e7eaee; --muted: #9aa3ad; --line: #2c323a;
+      --accent: #6d95ff; --accent-text: #0b1020; --ok: #4cc38a; --err: #ff8a80; --chip: #222a38; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+  header { padding: 20px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  h2 { margin: 0 0 12px; font-size: 16px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--bg); color: var(--text); font: inherit; margin-top: 2px; }
+  .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .empleado { border: 1px dashed var(--line); border-radius: 8px; padding: 10px; margin-bottom: 8px; position: relative; }
+  .empleado .fila { grid-template-columns: 1fr 1fr; }
+  button { font: inherit; border-radius: 6px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); }
+  button.primario { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .quitar { position: absolute; top: 6px; right: 6px; padding: 2px 8px; font-size: 12px; }
+  .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .msg { margin-top: 10px; font-size: 14px; white-space: pre-wrap; }
+  .msg.ok { color: var(--ok); } .msg.err { color: var(--err); }
+  .proyecto { border-top: 1px solid var(--line); padding: 10px 0; }
+  .proyecto:first-child { border-top: 0; }
+  .proyecto h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .estado { font-size: 11px; padding: 1px 8px; border-radius: 99px; background: var(--chip); }
+  .meta { color: var(--muted); font-size: 13px; }
+  ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+  .paginador { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px;
+    font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .tiempo { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gestión de Proyectos y Empleados</h1>
+  <p>Cliente web de la API GraphQL · <span id="api"></span></p>
+</header>
+<main>
+  <section>
+    <h2>Registrar proyecto</h2>
+    <form id="form-registro">
+      <label>Nombre <input name="nombre" required maxlength="150"></label>
+      <label>Descripción <input name="descripcion" required maxlength="2000"></label>
+      <div class="fila">
+        <label>Fecha de inicio <input type="date" name="fechaInicio" required></label>
+        <label>Fecha de finalización <input type="date" name="fechaFin" required></label>
+      </div>
+      <label>Estado
+        <select name="estado"><option value="ACTIVO">Activo</option><option value="INACTIVO">Inactivo</option></select>
+      </label>
+      <h2 style="margin-top:16px">Empleados asignados</h2>
+      <div id="empleados"></div>
+      <div class="acciones">
+        <button type="button" id="agregar">+ Agregar empleado</button>
+        <button type="submit" class="primario">Registrar proyecto</button>
+      </div>
+      <div id="msg-registro" class="msg"></div>
+    </form>
+  </section>
+
+  <section>
+    <h2>Proyectos de un empleado</h2>
+    <form id="form-consulta" class="fila" style="grid-template-columns: 1fr auto auto; align-items: end">
+      <label style="margin:0">Cédula <input name="cedula" required pattern="[0-9]{5,15}" placeholder="1017000001"></label>
+      <label style="margin:0">Por página
+        <select name="tamano"><option>2</option><option selected>5</option><option>10</option></select>
+      </label>
+      <button class="primario" type="submit">Buscar</button>
+    </form>
+    <div id="msg-consulta" class="msg"></div>
+    <div id="resultados"></div>
+    <div class="paginador" id="paginador" hidden>
+      <button type="button" id="anterior">← Anterior</button>
+      <span id="info-pagina"></span>
+      <button type="button" id="siguiente">Siguiente →</button>
+    </div>
+  </section>
+</main>
+<template id="tpl-empleado">
+  <div class="empleado">
+    <button type="button" class="quitar" title="Quitar">✕</button>
+    <div class="fila">
+      <label>Nombre <input data-campo="nombre" required maxlength="100"></label>
+      <label>Apellido <input data-campo="apellido" required maxlength="100"></label>
+      <label>Cédula <input data-campo="cedula" required pattern="[0-9]{5,15}"></label>
+      <label>Rol <input data-campo="rol" required maxlength="100"></label>
+    </div>
+  </div>
+</template>
+<script>
+  const API = window.GRAPHQL_URL || 'http://localhost:8080/graphql';
+  document.getElementById('api').textContent = API;
+
+  async function graphql(query, variables) {
+    const inicio = performance.now();
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, variables }) });
+    const json = await r.json();
+    return { ...json, ms: Math.round(performance.now() - inicio) };
+  }
+  const errores = (res) => res.errors.map((e) => e.message).join('\n');
+
+  // ---------- Registro ----------
+  const contenedor = document.getElementById('empleados');
+  function agregarEmpleado() {
+    const nodo = document.getElementById('tpl-empleado').content.firstElementChild.cloneNode(true);
+    nodo.querySelector('.quitar').onclick = () => contenedor.children.length > 1 && nodo.remove();
+    contenedor.append(nodo);
+  }
+  document.getElementById('agregar').onclick = agregarEmpleado;
+  agregarEmpleado();
+
+  const REGISTRAR = `mutation Registrar($input: ProyectoInput!) {
+    registrarProyecto(input: $input) { id nombre asignaciones { rol empleado { cedula nombre apellido } } } }`;
+
+  document.getElementById('form-registro').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    const input = Object.fromEntries(['nombre', 'descripcion', 'fechaInicio', 'fechaFin', 'estado'].map((k) => [k, f.get(k)]));
+    input.empleados = [...contenedor.children].map((n) =>
+      Object.fromEntries([...n.querySelectorAll('[data-campo]')].map((i) => [i.dataset.campo, i.value.trim()])));
+    const msg = document.getElementById('msg-registro');
+    msg.className = 'msg'; msg.textContent = 'Enviando…';
+    try {
+      const res = await graphql(REGISTRAR, { input });
+      if (res.errors) { msg.className = 'msg err'; msg.textContent = errores(res); return; }
+      const p = res.data.registrarProyecto;
+      msg.className = 'msg ok';
+      msg.textContent = `Proyecto #${p.id} "${p.nombre}" registrado con ${p.asignaciones.length} empleado(s) (${res.ms} ms).`;
+    } catch (e) { msg.className = 'msg err'; msg.textContent = 'No se pudo contactar la API: ' + e.message; }
+  };
+
+  // ---------- Consulta paginada ----------
+  const CONSULTAR = `query ($cedula: String!, $pagina: Int!, $tamano: Int!) {
+    proyectosPorEmpleado(cedula: $cedula, pagina: $pagina, tamano: $tamano) {
+      contenido { id nombre descripcion fechaInicio fechaFin estado asignaciones { rol empleado { cedula nombre apellido } } }
+      pagina totalElementos totalPaginas tieneSiguiente tieneAnterior } }`;
+  let estado = { cedula: '', pagina: 0, tamano: 5 };
+
+  async function consultar() {
+    const msg = document.getElementById('msg-consulta');
+    const lista = document.getElementById('resultados');
+    const pag = document.getElementById('paginador');
+    msg.className = 'msg'; msg.textContent = 'Consultando…';
+    try {
+      const res = await graphql(CONSULTAR, estado);
+      if (res.errors) { msg.className = 'msg err'; msg.textContent = errores(res); lista.innerHTML = ''; pag.hidden = true; return; }
+      const d = res.data.proyectosPorEmpleado;
+      msg.innerHTML = `${d.totalElementos} proyecto(s) · respuesta en <span class="tiempo">${res.ms} ms</span>`;
+      lista.replaceChildren(...d.contenido.map((p) => {
+        const div = document.createElement('div');
+        div.className = 'proyecto';
+        div.innerHTML = `<h3></h3><div class="meta"></div><div class="meta desc"></div><ul></ul>`;
+        div.querySelector('h3').textContent = p.nombre;
+        const chip = document.createElement('span'); chip.className = 'estado'; chip.textContent = p.estado;
+        div.querySelector('h3').append(chip);
+        div.querySelector('.meta').textContent = `${p.fechaInicio} → ${p.fechaFin}`;
+        div.querySelector('.desc').textContent = p.descripcion;
+        div.querySelector('ul').replaceChildren(...p.asignaciones.map((a) => {
+          const li = document.createElement('li');
+          li.textContent = `${a.empleado.nombre} ${a.empleado.apellido} (${a.empleado.cedula}) — ${a.rol}`;
+          return li;
+        }));
+        return div;
+      }));
+      pag.hidden = false;
+      document.getElementById('info-pagina').textContent = `Página ${d.pagina + 1} de ${Math.max(d.totalPaginas, 1)}`;
+      document.getElementById('anterior').disabled = !d.tieneAnterior;
+      document.getElementById('siguiente').disabled = !d.tieneSiguiente;
+    } catch (e) { msg.className = 'msg err'; msg.textContent = 'No se pudo contactar la API: ' + e.message; }
+  }
+  document.getElementById('form-consulta').onsubmit = (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    estado = { cedula: f.get('cedula').trim(), pagina: 0, tamano: Number(f.get('tamano')) };
+    consultar();
+  };
+  document.getElementById('anterior').onclick = () => { estado.pagina--; consultar(); };
+  document.getElementById('siguiente').onclick = () => { estado.pagina++; consultar(); };
+</script>
+</body>
+</html>

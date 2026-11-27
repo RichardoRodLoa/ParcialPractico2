@@ -1,0 +1,26 @@
+{
+  "data": {
+    "proyectos": {
+      "contenido": [
+        {
+          "id": "1",
+          "nombre": "Portal de clientes",
+          "estado": "ACTIVO",
+          "fechaInicio": "2026-02-02"
+        },
+        {
+          "id": "2",
+          "nombre": "App móvil de inventario",
+          "estado": "INACTIVO",
+          "fechaInicio": "2026-09-01"
+        }
+      ],
+      "pagina": 0,
+      "tamano": 5,
+      "totalElementos": 2,
+      "totalPaginas": 1,
+      "tieneSiguiente": false,
+      "tieneAnterior": false
+    }
+  }
+}

@@ -1,10 +1,124 @@
-# Alternativa a Supabase local: un PostgreSQL con las tablas ya creadas.
+# Servicio GraphQL + Redis + observabilidad (Prometheus, Grafana, Loki, Tempo) + frontend.
+#   Con Supabase en la nube:   docker compose up -d --build
+#   Con PostgreSQL local:      docker compose --profile local up -d --build
+# La conexión a la base de datos se define en .env (ver .env.example).
+name: parcial-equipo7
+
 services:
+  app:
+    build: .
+    image: equipo7/proyectos-graphql:1.0
+    container_name: app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: ${DB_URL:-jdbc:postgresql://db:5432/postgres}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      REDIS_HOST: redis
+      CACHE_TTL: ${CACHE_TTL:-10m}
+      TRACING_ENABLED: "true"
+      OTLP_TRACES_URL: http://tempo:4318/v1/traces
+      LOKI_URL: http://loki:3100
+      CORS_ORIGINS: http://localhost:5173
+    depends_on:
+      redis:
+        condition: service_healthy
+      tempo:
+        condition: service_started
+      loki:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend:
+    image: nginx:1.27-alpine
+    container_name: frontend
+    ports:
+      - "5173:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - app
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.67.0
+    container_name: redis-exporter
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    depends_on:
+      - redis
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observabilidad/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      # Lectura sin login, para la demo y las capturas automáticas
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/proyectos.json
+    volumes:
+      - ./observabilidad/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observabilidad/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+
+  loki:
+    image: grafana/loki:3.5.3
+    container_name: loki
+    ports:
+      - "3100:3100"
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+
+  tempo:
+    image: grafana/tempo:2.8.1
+    container_name: tempo
+    ports:
+      - "3200:3200"
+      - "4318:4318"
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./observabilidad/tempo/tempo.yaml:/etc/tempo.yaml:ro
+
+  # Solo con --profile local: PostgreSQL con las tablas ya creadas (alternativa a Supabase).
   db:
     image: postgres:17
-    environment:
-      POSTGRES_PASSWORD: postgres
+    container_name: db
+    profiles: ["local"]
     ports:
       - "54322:5432"
+    environment:
+      POSTGRES_PASSWORD: postgres
     volumes:
       - ./supabase/migrations/20261127150000_proyectos_empleados.sql:/docker-entrypoint-initdb.d/01_tablas.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

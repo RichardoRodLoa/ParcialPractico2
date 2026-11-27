@@ -1,0 +1,37 @@
+<configuration>
+	<include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+	<include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+	<springProperty name="appName" source="spring.application.name"/>
+	<springProperty name="lokiUrl" source="loki.url" defaultValue="http://loki:3100"/>
+
+	<root level="INFO">
+		<appender-ref ref="CONSOLE"/>
+	</root>
+
+	<!-- En Docker los logs también se envían a Loki, con el traceId para enlazarlos con Tempo. -->
+	<springProfile name="docker">
+		<appender name="LOKI" class="com.github.loki4j.logback.Loki4jAppender">
+			<http>
+				<url>${lokiUrl}/loki/api/v1/push</url>
+			</http>
+			<!-- Envía cada 2 s para ver los logs casi en tiempo real en Grafana. -->
+			<batch>
+				<timeoutMs>2000</timeoutMs>
+			</batch>
+			<labels>
+				app = ${appName}
+				level = %level
+			</labels>
+			<structuredMetadata>
+				traceId = %X{traceId:-}
+				logger = %logger
+			</structuredMetadata>
+			<message>
+				<pattern>%-5level [%thread] %logger{36} traceId=%X{traceId:-} - %msg%n%ex</pattern>
+			</message>
+		</appender>
+		<root level="INFO">
+			<appender-ref ref="LOKI"/>
+		</root>
+	</springProfile>
+</configuration>

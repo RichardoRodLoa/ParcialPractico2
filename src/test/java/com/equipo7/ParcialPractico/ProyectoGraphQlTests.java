@@ -9,12 +9,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.graphql.ExecutionGraphQlService;
 import org.springframework.graphql.test.tester.ExecutionGraphQlServiceTester;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** Pruebas de integración contra PostgreSQL. Borran las tablas: usar solo en una base de pruebas. */
+import com.equipo7.ParcialPractico.cache.CacheConfig;
+
+/**
+ * Pruebas de integración contra PostgreSQL y Redis. Borran las tablas y la caché:
+ * usar solo con la base local (docker compose --profile local up -d db redis), nunca contra Supabase en la nube.
+ */
 @SpringBootTest
 class ProyectoGraphQlTests {
 
@@ -28,8 +35,11 @@ class ProyectoGraphQlTests {
 			""";
 
 	private static final String CONSULTAR = """
-			query Proyectos($cedula: String!) {
-			  proyectosPorEmpleado(cedula: $cedula) { nombre asignaciones { rol empleado { cedula } } }
+			query Proyectos($cedula: String!, $pagina: Int! = 0, $tamano: Int! = 10) {
+			  proyectosPorEmpleado(cedula: $cedula, pagina: $pagina, tamano: $tamano) {
+			    contenido { nombre asignaciones { rol empleado { cedula } } }
+			    pagina totalElementos totalPaginas tieneSiguiente tieneAnterior
+			  }
 			}
 			""";
 
@@ -39,11 +49,15 @@ class ProyectoGraphQlTests {
 	@Autowired
 	private JdbcTemplate jdbc;
 
+	@Autowired
+	private CacheManager cacheManager;
+
 	private GraphQlTester tester;
 
 	@BeforeEach
 	void preparar() {
 		jdbc.execute("TRUNCATE asignacion, proyecto, empleado RESTART IDENTITY CASCADE");
+		cacheManager.getCacheNames().forEach(nombre -> cacheManager.getCache(nombre).clear());
 		tester = ExecutionGraphQlServiceTester.create(graphQlService);
 	}
 
@@ -64,10 +78,57 @@ class ProyectoGraphQlTests {
 		registrar(proyecto("Ajeno", "2026-02-01", empleado("100003", "Marta"))).executeAndVerify();
 
 		tester.document(CONSULTAR).variable("cedula", "100001").execute()
-				.path("proyectosPorEmpleado[*].nombre").entityList(String.class).containsExactly("Primero", "Segundo")
-				.path("proyectosPorEmpleado[1].asignaciones").entityList(Object.class).hasSize(2);
+				.path("proyectosPorEmpleado.contenido[*].nombre").entityList(String.class)
+				.containsExactly("Primero", "Segundo")
+				.path("proyectosPorEmpleado.contenido[1].asignaciones").entityList(Object.class).hasSize(2);
 
 		assertThat(contar("empleado")).isEqualTo(3);
+	}
+
+	@Test
+	void paginaLosProyectosDelEmpleado() {
+		for (int i = 1; i <= 5; i++) {
+			registrar(proyecto("P" + i, "2026-01-0" + i, empleado("100001", "Ana"))).executeAndVerify();
+		}
+
+		tester.document(CONSULTAR).variable("cedula", "100001").variable("pagina", 1).variable("tamano", 2).execute()
+				.path("proyectosPorEmpleado.contenido[*].nombre").entityList(String.class).containsExactly("P3", "P4")
+				.path("proyectosPorEmpleado.totalElementos").entity(Integer.class).isEqualTo(5)
+				.path("proyectosPorEmpleado.totalPaginas").entity(Integer.class).isEqualTo(3)
+				.path("proyectosPorEmpleado.tieneSiguiente").entity(Boolean.class).isEqualTo(true)
+				.path("proyectosPorEmpleado.tieneAnterior").entity(Boolean.class).isEqualTo(true);
+
+		tester.document("{ proyectos(pagina: 2, tamano: 2) { contenido { nombre } tieneSiguiente } }").execute()
+				.path("proyectos.contenido[*].nombre").entityList(String.class).containsExactly("P5")
+				.path("proyectos.tieneSiguiente").entity(Boolean.class).isEqualTo(false);
+	}
+
+	@Test
+	void rechazaTamanosDePaginaInvalidos() {
+		esperarError(tester.document(CONSULTAR).variable("cedula", "100001").variable("tamano", 500),
+				"tamaño de página");
+		esperarError(tester.document("{ proyectos(pagina: -1) { totalElementos } }"), "página no puede ser negativo");
+	}
+
+	@Test
+	void guardaLaConsultaEnRedisYLaInvalidaAlRegistrar() {
+		registrar(proyecto("Uno", "2026-01-01", empleado("100001", "Ana"))).executeAndVerify();
+		Cache cache = cacheManager.getCache(CacheConfig.PROYECTOS_POR_EMPLEADO);
+
+		tester.document(CONSULTAR).variable("cedula", "100001").executeAndVerify();
+		assertThat(cache.get("100001:0:10")).isNotNull();
+
+		// Un cambio hecho por fuera de la API no se ve mientras la entrada siga en caché...
+		jdbc.update("UPDATE proyecto SET nombre = 'Cambiado'");
+		tester.document(CONSULTAR).variable("cedula", "100001").execute()
+				.path("proyectosPorEmpleado.contenido[0].nombre").entity(String.class).isEqualTo("Uno");
+
+		// ...pero registrar un proyecto invalida la caché y la siguiente consulta va a la base de datos.
+		registrar(proyecto("Dos", "2026-02-01", empleado("100001", "Ana"))).executeAndVerify();
+		assertThat(cache.get("100001:0:10")).isNull();
+		tester.document(CONSULTAR).variable("cedula", "100001").execute()
+				.path("proyectosPorEmpleado.contenido[*].nombre").entityList(String.class)
+				.containsExactly("Cambiado", "Dos");
 	}
 
 	@Test

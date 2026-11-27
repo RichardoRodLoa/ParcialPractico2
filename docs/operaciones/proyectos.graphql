@@ -1,0 +1,16 @@
+query Proyectos($pagina: Int!, $tamano: Int!) {
+  proyectos(pagina: $pagina, tamano: $tamano) {
+    contenido {
+      id
+      nombre
+      estado
+      fechaInicio
+    }
+    pagina
+    tamano
+    totalElementos
+    totalPaginas
+    tieneSiguiente
+    tieneAnterior
+  }
+}
