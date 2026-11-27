@@ -35,15 +35,20 @@ public class CacheConfig {
 				.serializeValuesWith(SerializationPair.fromSerializer(
 						new JacksonJsonRedisSerializer<>(ProyectoPagina.class)));
 
-		// SCAN en vez de KEYS al invalidar, para no bloquear Redis.
-		RedisCacheWriter escritor = RedisCacheWriter.nonLockingRedisCacheWriter(conexion, BatchStrategies.scan(500));
+		RedisCacheWriter escritor = RedisCacheWriter.create(conexion, config -> config
+				// SCAN en vez de KEYS al invalidar, para no bloquear Redis.
+				.batchStrategy(BatchStrategies.scan(500))
+				// Escrituras síncronas: sin esto, @CacheEvict(allEntries = true) puede vaciar la caché
+				// en segundo plano y una consulta inmediata devolvería datos desactualizados.
+				.immediateWrites()
+				// Aciertos y fallos para Micrometer/Prometheus (cache_gets_total).
+				.collectStatistics());
 
 		return RedisCacheManager.builder(escritor)
 				.cacheDefaults(paginas)
 				// Se crean al arrancar para que Micrometer publique sus métricas desde el inicio.
 				.withCacheConfiguration(PROYECTOS_POR_EMPLEADO, paginas)
 				.withCacheConfiguration(PROYECTOS, paginas)
-				.enableStatistics()
 				// Las invalidaciones se aplican solo si la transacción se confirma.
 				.transactionAware()
 				.build();
