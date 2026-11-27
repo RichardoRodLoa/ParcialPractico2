@@ -20,6 +20,12 @@ jobs:
           - 54322:5432
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       PGPASSWORD: postgres
     steps:
@@ -36,6 +42,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Construir la imagen Docker
+        run: docker build -t equipo7/proyectos-graphql:ci .
       - name: Generar evidencias
         run: |
           psql -h localhost -p 54322 -U postgres -c "TRUNCATE asignacion, proyecto, empleado RESTART IDENTITY CASCADE"

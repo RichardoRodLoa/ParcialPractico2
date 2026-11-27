@@ -75,13 +75,13 @@ await new Promise((r) => setTimeout(r, 15_000));
 
 // ---------- 3. Capturas ----------
 const navegador = await chromium.launch();
-async function capturar(nombre, titulo, url, { alto = 1100, espera = 4000, accion } = {}) {
+async function capturar(nombre, titulo, url, { alto = 1100, espera = 4000, accion, completa = true } = {}) {
   const contexto = await navegador.newContext({ viewport: { width: 1600, height: alto } });
   const pagina = await contexto.newPage();
   await pagina.goto(url, { waitUntil: 'load', timeout: 60000 });
   if (accion) await accion(pagina);
   await pagina.waitForTimeout(espera);
-  await pagina.screenshot({ path: `${SALIDA}/${nombre}.png`, fullPage: true });
+  await pagina.screenshot({ path: `${SALIDA}/${nombre}.png`, fullPage: completa });
   await contexto.close();
   reporte.push(`## ${titulo}`, '', `URL: ${url}`, '', `![${titulo}](${nombre}.png)`, '');
   console.log('Captura:', nombre);
@@ -93,7 +93,7 @@ try {
   await capturar('03-prometheus-cache', 'Prometheus: aciertos y fallos de caché',
     `${PROMETHEUS}/query?g0.expr=${encodeURIComponent('sum by (cache, result) (cache_gets_total{result=~"hit|miss"})')}&g0.tab=table`);
   await capturar('04-grafana-dashboard', 'Grafana: dashboard del servicio',
-    `${GRAFANA}/d/proyectos-graphql?orgId=1&from=now-10m&to=now&kiosk`, { alto: 1400, espera: 8000 });
+    `${GRAFANA}/d/proyectos-graphql?orgId=1&from=now-5m&to=now`, { alto: 2700, espera: 15000, completa: false });
   await capturar('05-actuator-health', 'Actuator: estado del servicio (BD y Redis)', `${API}/actuator/health`, { espera: 500 });
   await capturar('06-frontend', 'Frontend: consulta paginada', FRONTEND, {
     espera: 1500,

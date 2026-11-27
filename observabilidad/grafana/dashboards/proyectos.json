@@ -156,7 +156,7 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(cache_gets_total{result=\"hit\"}[5m])) / clamp_min(sum(rate(cache_gets_total{result=~\"hit|miss\"}[5m])), 1e-9)",
+          "expr": "sum(increase(cache_gets_total{result=\"hit\"}[$__range])) / clamp_min(sum(increase(cache_gets_total{result=~\"hit|miss\"}[$__range])), 1e-9)",
           "legendFormat": "",
           "refId": "A",
           "datasource": {
@@ -192,7 +192,7 @@
       },
       "targets": [
         {
-          "expr": "sum(increase(graphql_datafetcher_seconds_count{graphql_outcome!=\"SUCCESS\"}[$__range])) or vector(0)",
+          "expr": "sum(increase(graphql_errores_total[$__range])) or vector(0)",
           "legendFormat": "",
           "refId": "A",
           "datasource": {
@@ -342,7 +342,7 @@
     {
       "id": 11,
       "type": "timeseries",
-      "title": "Errores por tipo",
+      "title": "Errores por tipo (BAD_REQUEST / NOT_FOUND)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -355,8 +355,8 @@
       },
       "targets": [
         {
-          "expr": "sum by (graphql_error_type) (rate(graphql_datafetcher_seconds_count{graphql_outcome!=\"SUCCESS\"}[1m]))",
-          "legendFormat": "{{graphql_error_type}}",
+          "expr": "sum by (tipo, campo) (rate(graphql_errores_total[1m]))",
+          "legendFormat": "{{tipo}} · {{campo}}",
           "refId": "A",
           "datasource": {
             "type": "prometheus",

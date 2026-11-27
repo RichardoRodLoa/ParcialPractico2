@@ -10,6 +10,16 @@ const ENTRADA = 'docs/operaciones';
 const SALIDA = 'docs/evidencias';
 
 await mkdir(SALIDA, { recursive: true });
+
+// En Windows el antivirus o el editor pueden bloquear un instante un PNG abierto: se reintenta.
+async function guardar(ruta, datos) {
+  for (let intento = 1; ; intento++) {
+    try { return await writeFile(ruta, datos); } catch (e) {
+      if (intento >= 10) throw e;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
+}
 const archivos = (await readdir(ENTRADA)).filter((f) => f.endsWith('.json')).sort();
 const navegador = await chromium.launch();
 const reporte = ['# Evidencias de funcionamiento', '',
@@ -44,7 +54,7 @@ try {
     await ejecutar.click();
     const respuesta = await (await espera).json();
     await pagina.waitForTimeout(1500);
-    await pagina.screenshot({ path: `${SALIDA}/${nombre}.png` });
+    await guardar(`${SALIDA}/${nombre}.png`, await pagina.screenshot());
     await contexto.close();
 
     const esError = nombre.includes('error');
@@ -68,7 +78,7 @@ try {
     await explorador.getByText(tipo, { exact: true }).first().click({ timeout: 30000 });
     await pagina.waitForTimeout(1000);
     const imagen = `00-documentacion-${tipo.toLowerCase()}.png`;
-    await pagina.screenshot({ path: `${SALIDA}/${imagen}` });
+    await guardar(`${SALIDA}/${imagen}`, await pagina.screenshot());
     await contexto.close();
     reporte.push(`## Documentación: ${tipo}`, '', `![Documentación de ${tipo}](${imagen})`, '');
   }
